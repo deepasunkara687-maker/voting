@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Admin Dashboard - Results</title>
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
+    body {
+        min-height: 100vh;
+        background: linear-gradient(135deg, #232526, #414345);
+        padding: 40px 15px;
+        display: flex;
+        justify-content: center;
+    }
+    .card {
+        background: #fff;
+        border-radius: 16px;
+        padding: 40px 45px;
+        width: 100%;
+        max-width: 640px;
+        box-shadow: 0 20px 50px rgba(0,0,0,0.4);
+    }
+    h2 { color: #232526; }
+    .top-bar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 10px;
+    }
+    .logout {
+        font-size: 13px;
+        color: #a12727;
+        text-decoration: none;
+        border: 1px solid #a12727;
+        padding: 6px 14px;
+        border-radius: 6px;
+    }
+    .stats {
+        display: flex;
+        gap: 15px;
+        margin: 20px 0 30px;
+    }
+    .stat-box {
+        flex: 1;
+        background: #f3f4f7;
+        border-radius: 10px;
+        padding: 16px;
+        text-align: center;
+    }
+    .stat-box .num { font-size: 24px; font-weight: 700; color: #232526; }
+    .stat-box .lbl { font-size: 12px; color: #777; margin-top: 4px; }
+    .result-row {
+        margin-bottom: 22px;
+    }
+    .result-label {
+        display: flex;
+        justify-content: space-between;
+        font-weight: 600;
+        margin-bottom: 6px;
+        color: #333;
+    }
+    .bar-bg {
+        background: #eceff3;
+        border-radius: 8px;
+        overflow: hidden;
+        height: 22px;
+    }
+    .bar-fill {
+        height: 100%;
+        background: linear-gradient(90deg, #1e3c72, #2a5298);
+        border-radius: 8px;
+        color: #fff;
+        font-size: 11px;
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        padding-right: 8px;
+        min-width: 26px;
+        transition: width 0.4s ease;
+    }
+    .winner-tag {
+        background: #2e9e4b;
+        color: #fff;
+        font-size: 11px;
+        padding: 2px 8px;
+        border-radius: 12px;
+        margin-left: 8px;
+    }
+</style>
+</head>
+<body>
+    <div class="card">
+        <div class="top-bar">
+            <h2>Election Results</h2>
+            <a class="logout" href="{{ url_for('admin_logout') }}">Logout</a>
+        </div>
+
+        <div class="stats">
+            <div class="stat-box">
+                <div class="num">{{ total_users }}</div>
+                <div class="lbl">Registered Voters</div>
+            </div>
+            <div class="stat-box">
+                <div class="num">{{ total_voted }}</div>
+                <div class="lbl">Votes Cast</div>
+            </div>
+        </div>
+
+        {% for r in results %}
+        <div class="result-row">
+            <div class="result-label">
+                <span>{{ r.candidate }}
+                    {% if loop.first and r.count > 0 %}<span class="winner-tag">Leading</span>{% endif %}
+                </span>
+                <span>{{ r.count }} votes</span>
+            </div>
+            <div class="bar-bg">
+                <div class="bar-fill" style="width: {{ (r.count / max_count * 100) if max_count > 0 else 0 }}%;">
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</body>
+</html>

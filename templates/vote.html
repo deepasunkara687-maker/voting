@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Cast Your Vote</title>
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
+    body {
+        min-height: 100vh;
+        background: linear-gradient(135deg, #1e3c72, #2a5298);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 30px 0;
+    }
+    .card {
+        background: #fff;
+        border-radius: 16px;
+        padding: 40px 45px;
+        width: 100%;
+        max-width: 720px;
+        box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+        text-align: center;
+    }
+    h2 { color: #1e3c72; margin-bottom: 5px; }
+    p.sub { color: #777; font-size: 14px; margin-bottom: 30px; }
+    .flash {
+        background: #fdeaea;
+        color: #a12727;
+        border: 1px solid #f2b8b8;
+        padding: 10px 14px;
+        border-radius: 8px;
+        font-size: 13px;
+        margin-bottom: 15px;
+        text-align: left;
+    }
+    .candidates {
+        display: flex;
+        justify-content: center;
+        gap: 25px;
+        flex-wrap: wrap;
+        margin-bottom: 30px;
+    }
+    .candidate-card {
+        border: 3px solid #e0e0e0;
+        border-radius: 14px;
+        padding: 12px;
+        width: 180px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+    .candidate-card img {
+        width: 100%;
+        border-radius: 10px;
+        display: block;
+        pointer-events: none;
+    }
+    .candidate-card .name {
+        margin-top: 10px;
+        font-weight: 600;
+        color: #333;
+        pointer-events: none;
+    }
+    .candidate-card:hover {
+        border-color: #94b1e0;
+        transform: translateY(-3px);
+    }
+    .candidate-card.selected {
+        border-color: #1e3c72;
+        background: #eef2fb;
+        box-shadow: 0 6px 16px rgba(30,60,114,0.25);
+    }
+    .btn {
+        padding: 14px 50px;
+        background: #1e3c72;
+        color: #fff;
+        border: none;
+        border-radius: 8px;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+    .btn:disabled {
+        background: #aab4c5;
+        cursor: not-allowed;
+    }
+    .btn:not(:disabled):hover { background: #16305c; }
+    .greeting { color: #444; margin-bottom: 4px; }
+</style>
+</head>
+<body>
+    <div class="card">
+        <h2>Cast Your Vote</h2>
+        <p class="greeting">Welcome, {{ name }}</p>
+        <p class="sub">Select a candidate below, then click "Vote". You can vote only once.</p>
+
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="flash">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <form method="POST" action="{{ url_for('vote') }}" id="voteForm">
+            <input type="hidden" name="candidate" id="candidateInput" value="">
+            <div class="candidates">
+                {% for c in candidates %}
+                <div class="candidate-card" data-candidate="{{ c.id }}" onclick="selectCandidate(this)">
+                    <img src="{{ url_for('static', filename='images/' + c.image) }}" alt="{{ c.label }}">
+                    <div class="name">{{ c.label }}</div>
+                </div>
+                {% endfor %}
+            </div>
+            <button class="btn" id="voteBtn" type="submit" disabled>Vote</button>
+        </form>
+    </div>
+
+    <script>
+        function selectCandidate(el) {
+            document.querySelectorAll('.candidate-card').forEach(function(card) {
+                card.classList.remove('selected');
+            });
+            el.classList.add('selected');
+            document.getElementById('candidateInput').value = el.getAttribute('data-candidate');
+            document.getElementById('voteBtn').disabled = false;
+        }
+
+        document.getElementById('voteForm').addEventListener('submit', function(e) {
+            if (!document.getElementById('candidateInput').value) {
+                e.preventDefault();
+                alert('Please select a candidate before voting.');
+            } else {
+                if (!confirm('Confirm your vote? This cannot be changed once submitted.')) {
+                    e.preventDefault();
+                }
+            }
+        });
+    </script>
+</body>
+</html>
